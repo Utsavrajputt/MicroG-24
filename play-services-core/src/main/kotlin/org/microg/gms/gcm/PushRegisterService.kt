@@ -81,7 +81,16 @@ suspend fun completeRegisterRequest(context: Context, database: GcmDatabase, req
     PushRegisterManager.completeRegisterRequest(context, database, requestId, request) {
         val errorMsg = it.getString(EXTRA_ERROR)
         Log.w(TAG, "completeRegisterRequest error: $errorMsg")
-        if (errorMsg == PushRegisterManager.attachRequestId(ERROR_INVALID_FID, requestId) && !request.delete) {
+        // RE changes start: Retry without invalid FID if FIS authentication fails
+        if (errorMsg != null && errorMsg.contains("FIS_AUTH_ERROR") && !request.delete && request.hasExtraParam("appid")) {
+            Log.d(TAG, "FIS_AUTH_ERROR encountered, retrying registration without unauthenticated FID")
+            request.removeExtraParam("appid")
+            request.removeExtraParam("gmp_app_id")
+            PushRegisterManager.completeRegisterRequest(context, database, requestId, request) { result ->
+                continuation.resume(result)
+            }
+        } else if (errorMsg == PushRegisterManager.attachRequestId(ERROR_INVALID_FID, requestId) && !request.delete) {
+        // RE changes end
             Log.d(TAG, "completeRegisterRequest register error, You need to call delete first before you can re-register")
             request.delete = true
             request.response
@@ -172,7 +181,9 @@ class PushRegisterService : LifecycleService() {
     private suspend fun register(intent: Intent) {
         val packageName = intent.appPackageName ?: throw RuntimeException("No package provided")
         ensureAppRegistrationAllowed(this, database, packageName)
-        Log.d(TAG, "register[req]: " + intent.toString() + " extras=" + intent!!.extras)
+        // RE changes start
+        Log.d(TAG, "register[req]: " + intent.toString() + " extras=" + intent.extras?.keySet())
+        // RE changes end
         val bundle = completeRegisterRequest(this, database,
                 RegisterRequest()
                         .build(this)
@@ -183,13 +194,17 @@ class PushRegisterService : LifecycleService() {
 
         val outIntent = Intent(intent.replyAction)
         outIntent.putExtras(bundle)
-        Log.d(TAG, "register[res]: " + outIntent.toString() + " extras=" + outIntent.extras)
+        // RE changes start
+        Log.d(TAG, "register[res]: " + outIntent.toString() + " extras=" + outIntent.extras?.keySet())
+        // RE changes end
         sendReply(intent, packageName, outIntent)
     }
 
     private suspend fun unregister(intent: Intent) {
         val packageName = intent.appPackageName ?: throw RuntimeException("No package provided")
-        Log.d(TAG, "unregister[req]: " + intent.toString() + " extras=" + intent.extras)
+        // RE changes start
+        Log.d(TAG, "unregister[req]: " + intent.toString() + " extras=" + intent.extras?.keySet())
+        // RE changes end
         val bundle = completeRegisterRequest(this, database, RegisterRequest()
                 .build(this)
                 .sender(intent.getStringExtra(EXTRA_SENDER))
@@ -199,7 +214,9 @@ class PushRegisterService : LifecycleService() {
         )
         val outIntent = Intent(intent.replyAction)
         outIntent.putExtras(bundle)
-        Log.d(TAG, "unregister[res]: " + outIntent.toString() + " extras=" + outIntent.extras)
+        // RE changes start
+        Log.d(TAG, "unregister[res]: " + outIntent.toString() + " extras=" + outIntent.extras?.keySet())
+        // RE changes end
         sendReply(intent, packageName, outIntent)
     }
 
@@ -364,6 +381,21 @@ internal class PushRegisterHandler(private val context: Context, private val dat
                 ForegroundServiceContext(context).startService(i)
             }
             else -> {
+                // RE changes start: Handle one-way requests and proxied notification queries
+                if (oneWay) {
+                    val bundle = Bundle()
+                    bundle.putBoolean("ack", true)
+                    sendReplyViaMessage(what, id, replyTo, bundle)
+                    return
+                }
+                if (what == 5) {
+                    // Proxied notification data query (TwoWayRequest)
+                    val bundle = Bundle()
+                    bundle.putBundle("data", Bundle())
+                    sendReplyViaMessage(what, id, replyTo, bundle)
+                    return
+                }
+                // RE changes end
                 val bundle = Bundle()
                 bundle.putBoolean("unsupported", true)
                 sendReplyViaMessage(what, id, replyTo, bundle)

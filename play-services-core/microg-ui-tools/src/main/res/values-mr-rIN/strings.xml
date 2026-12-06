@@ -17,12 +17,26 @@
 <resources>
     <string name="lib_name">microG UI साधने</string>
     <string name="lib_license">Apache License 2.0, microG टीम</string>
+    <string name="about_version_str">वर्जन %1$s</string>
     <string name="about_default_license">सर्व हक्क राखीव.</string>
     <string name="prefcat_setup">सेटअप</string>
+    <string name="self_check_title">स्वयं-तपासणी</string>
     <string name="self_check_desc">तपासा की प्रणाली microG वापरण्यासाठी योग्यरित्या सेट केली आहे.</string>
     <string name="self_check_cat_permissions">परवानग्या मंजूर</string>
+    <string name="self_check_name_permission">%1$s साठी परवानगी द्या</string>
     <string name="self_check_name_permission_interact_across_profiles">कार्य प्रोफाइलशी संवाद साधण्याची परवानगी:</string>
     <string name="self_check_resolution_permission">परवानगी देण्यासाठी येथे स्पर्श करा. परवानगी न दिल्यास, अनुप्रयोग गैरवर्तन करू शकतात.</string>
     <string name="about_root_summary">सारांश</string>
+    <string name="about_root_version">आवृत्ती v0.1.0</string>
     <!--Settings About-->
+    <string name="about_morphe_links">अधिकृत लिंक्स</string>
+    <string name="about_morphe_donate">देणगी द्या</string>
+    <string name="about_morphe_website">वेबसाइट</string>
+    <string name="about_morphe_translations">भाषांतरे</string>
+    <string name="about_morphe_supporters">समर्थक</string>
+    <string name="about_morphe_contributors">योगदानकर्ते</string>
+    <string name="about_morphe_version">वर्जन</string>
+    <string name="about_morphe_prerelease">प्री-रिलीझ</string>
+    <string name="about_morphe_up_to_date">अप-टू-डेट</string>
+    <string name="about_morphe_close">बंद करा</string>
 </resources>

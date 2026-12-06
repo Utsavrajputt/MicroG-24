@@ -4,7 +4,16 @@
   ~ SPDX-License-Identifier: Apache-2.0
   -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="dialog_title_remove_account">Buang akaun</string>
+    <string name="dialog_message_remove_account">"Adakah anda pasti untuk membuang akaun ini?
+
+Sesetengah perkhidmatan dan fungsi akan menjadi tidak tersedia
+
+Maklumat anda tidak akan hilang"</string>
     <string name="dialog_confirm_button">Keluarkan</string>
+    <string name="dialog_cancel_button">Batal</string>
+    <string name="snackbar_remove_account">Akaun %s dibuang</string>
+    <string name="snackbar_undo_button">Buat asal</string>
     <string name="gms_settings_name">Pengaturan microG</string>
     <string name="gms_settings_summary">Sediakan perkhidmatan MicroG.</string>
     <string name="just_a_sec">Tunggu sebentar… </string>
@@ -27,6 +36,9 @@ Cuba lagi kemudian."</string>
     <string name="auth_finalize">"Peranti anda sedang menghubungi Google untuk menyimpan maklumat ke akaun anda.
 
 Ini mungkin mengambil masa beberapa minit."</string>
+    <string name="allow">Benarkan</string>
+    <string name="deny">Tolak</string>
+    <string name="auth_notification_title">Pengesahan diperlukan</string>
     <string name="auth_notification_content"><xliff:g example="F-Droid">%1$s</xliff:g> memerlukan kebenaran anda untuk mengakses akaun Google anda.</string>
     <string name="auth_package_override_request_title">Benarkan akses istimewa <b><xliff:g example="F-Droid">%1$s</xliff:g></b> kepada <xliff:g example="account@example.com">%2$s</xliff:g>?</string>
     <string name="auth_package_override_request_message"><b><xliff:g example="F-Droid">%1$s</xliff:g></b> ingin mengakses akaun anda seolah-olah ia adalah <b><xliff:g example="F-Droid">%2$s</xliff:g> oleh <xliff:g example="F-Droid Inc.">%3$s</xliff:g></b>. Ini mungkin memberikannya akses istimewa kepada akaun anda.</string>
@@ -58,6 +70,12 @@ Sila tetapkan kata laluan, PIN, atau kunci corak skrin."</string>
     <string name="signin_confirm_title">Benarkan anda log masuk ke <xliff:g example="F-Droid">%1$s</xliff:g></string>
     <string name="signin_confirm_button_text">Benarkan dan kongsi</string>
     <string name="signin_subtext_sharing">Untuk teruskan, microG akan kongsikan nama, alamat emel dan gambar profil akaun Google anda dengan <xliff:g example="F-Droid">%1$s</xliff:g>.</string>
+    <string name="perm_status_broadcast_label">dengar siaran status dalaman</string>
+    <string name="perm_gsf_read_gservices_label">baca konfigurasi perkhidmatan Google</string>
+    <string name="perm_c2dm_receive_label">mendengar mesej C2DM</string>
+    <string name="perm_c2dm_send_label">menghantar mesej C2DM ke aplikasi lain</string>
+    <string name="perm_gtalk_svc_label">menukar mesej dan menerima pemberitahuan segerak daripada pelayan Google</string>
+    <string name="perm_extended_access_label">Capaian lanjutan ke perkhidmatan Google</string>
     <string name="perm_provision_label">sediakan perkhidmatan microG</string>
     <string name="perm_provision_description">Membenarkan aplikasi untuk mengkonfigurasi perkhidmatan microG tanpa interaksi pengguna</string>
     <string name="perm_car_speed_label">Kelajuan kereta</string>
@@ -81,7 +99,13 @@ Sila tetapkan kata laluan, PIN, atau kunci corak skrin."</string>
     <string name="pick_place_title">Pilih tempat</string>
     <string name="place_picker_select_title">Pilih lokasi ini</string>
     <string name="place_picker_nearby_places">Tempat berhampiran</string>
+    <string name="network_type_mobile">Rangkaian mudah alih</string>
+    <string name="network_type_wifi">Wi-Fi</string>
+    <string name="network_type_roaming">Roaming</string>
+    <string name="network_type_other">Rangkaian lain</string>
     <!-- Self check -->
+    <string name="self_check_cat_fake_sig">Sokongan perdayaan tandatangan</string>
+    <string name="self_check_cat_gms_packages">Pakej terpasang</string>
     <string name="self_check_cat_system">Sistem</string>
     <string name="self_check_name_system_spoofs">Sistem memalsukan tandatangan: </string>
     <string name="self_check_resolution_system_spoofs">Sila semak dokumentasi tentang langkah-langkah yang mungkin diperlukan.</string>
@@ -96,7 +120,10 @@ Sila tetapkan kata laluan, PIN, atau kunci corak skrin."</string>
     <string name="self_check_resolution_battery_optimizations">Sentuh di sini untuk menyahaktifkan pengoptimuman bateri. Kegagalan melakukan ini mungkin menyebabkan aplikasi tidak berfungsi dengan betul.</string>
     <!-- Settings strings -->
     <string name="prefcat_about">Mengenai</string>
+    <string name="prefcat_details">Butiran</string>
+    <string name="cond_gcm_bat_title">Pengoptimuman bateri didayakan</string>
     <string name="cond_gcm_bat_summary">Anda telah mengaktifkan Pemesejan Awan tetapi mempunyai pengoptimuman bateri aktif untuk Perkhidmatan microG. Untuk notifikasi tolak sampai, anda harus mengabaikan pengoptimuman bateri.</string>
+    <string name="cond_gcm_bat_action">Abaikan pengoptimuman</string>
     <string name="prefs_account">Keutamaan akaun</string>
     <string name="prefs_account_privacy">Info peribadi &amp; privasi</string>
     <string name="prefs_account_security">Log masuk &amp; keselamatan</string>
@@ -130,11 +157,31 @@ Sila tetapkan kata laluan, PIN, atau kunci corak skrin."</string>
     <string name="pref_gcm_enable_mcs_summary">Cloud Messaging ialah penyedia pemberitahuan tolak yang digunakan oleh banyak aplikasi pihak ketiga. Untuk menggunakannya, anda mesti mengaktifkan pendaftaran peranti.</string>
     <string name="pref_hide_launcher_icon">Sembunyikan ikon dalam pelancar</string>
     <string name="hide_launcher_icon_dialog_message">Jika didayakan, MicroG akan disembunyikan dalam pelancar aplikasi anda. MicroG boleh dibuka daripada maklumat aplikasi yang terdapat dalam senarai aplikasi sistem peranti anda.</string>
+    <!-- Normal (icon) build: turning on "Hide icon in launcher" switches to the no-icon build. -->
+    <string name="hide_launcher_icon_switch_title">Tukar ke binaan tanpa ikon?</string>
+    <string name="hide_launcher_icon_switch_message">Binaan ini tidak boleh menyembunyikan ikonnya. Untuk menyembunyikannya, MicroG RE akan memuat turun binaan tanpa ikon daripada GitHub dan memasangnya menggantikan binaan ini. Akaun dan tetapan anda akan dikekalkan.\n\nSelepas itu, buka MicroG RE daripada halaman info Apl dalam tetapan peranti anda.</string>
+    <string name="hide_launcher_icon_switch_action">Muat turun dan pasang</string>
     <string name="hide_launcher_icon_updating_title">Sila tunggu sementara aplikasi dikemas kini</string>
     <string name="pref_language_title">Bahasa</string>
     <string name="pref_language_system_default">Lalai sistem</string>
     <string name="pref_update_title">Semak kemas kini</string>
     <string name="pref_update_summary">Semak GitHub untuk versi yang lebih baharu.</string>
+    <string name="pref_app_settings_title">Tetapan apl</string>
+    <string name="pref_app_settings_summary">Bahasa, penampilan, ikon peluncur dan kemas kini</string>
+    <string name="prefcat_app_settings_general">Umum</string>
+    <string name="prefcat_app_settings_updates">Kemas kini</string>
+    <string name="pref_pure_black_title">Hitam pekat</string>
+    <string name="pref_pure_black_summary">Menggunakan latar belakang hitam sebenar dalam mod gelap</string>
+    <!-- Contributors and supporters sheets (opened from About), as in Morphe Manager -->
+    <string name="people_all_time">Sepanjang masa</string>
+    <string name="people_6_months">6 bulan</string>
+    <string name="people_3_months">3 bulan</string>
+    <string name="people_period">Tempoh</string>
+    <string name="people_supporters_description">Penyokong di Open Collective</string>
+    <string name="people_become_supporter">Jadi penyokong</string>
+    <string name="people_more">Dan %s lagi</string>
+    <string name="people_unavailable">Tidak dapat memuatkan senarai</string>
+    <string name="people_prior_development">Pembangunan terdahulu</string>
     <string name="update_include_prerelease">Sertakan binaan pembangunan</string>
     <string name="update_available_title">Kemas kini tersedia</string>
     <string name="update_available_prerelease_title">Kemas kini tersedia (pra-rilis)</string>
@@ -142,6 +189,15 @@ Sila tetapkan kata laluan, PIN, atau kunci corak skrin."</string>
     <string name="update_now">Kemas kini</string>
     <string name="update_whats_new">Apa yang baharu</string>
     <string name="update_ignore">Abaikan</string>
+    <string name="update_later">Kemudian</string>
+    <string name="update_prerelease_badge">Pra-siaran</string>
+    <string name="update_installed_label">Dipasang</string>
+    <string name="update_new_label">Baharu</string>
+    <string name="update_download_size">Saiz muat turun: %s</string>
+    <string name="update_download_connecting">Menyambung…</string>
+    <string name="update_download_progress">%1$s daripada %2$s</string>
+    <string name="update_download_speed">%s/s</string>
+    <string name="update_download_speed_eta">%1$s/s · %2$s</string>
     <string name="update_downloading_title">Memuat turun kemas kini…</string>
     <string name="update_download_failed">Muat turun gagal. Periksa sambungan anda dan cuba lagi.</string>
     <string name="update_signature_mismatch">Aplikasi tidak boleh dikemas kini, tandatangan adalah berbeza.</string>
@@ -151,12 +207,13 @@ Sila tetapkan kata laluan, PIN, atau kunci corak skrin."</string>
     <string name="update_open_settings">Tetapan</string>
     <string name="update_check_failed">Tidak dapat menyemak kemas kini. Periksa sambungan anda dan cuba lagi.</string>
     <string name="update_up_to_date_title">Anda telah dikemas kini</string>
-    <string name="update_up_to_date_message">MicroG-RE v%s adalah versi terkini.</string>
+    <string name="update_up_to_date_message">MicroG RE v%s ialah versi terkini.</string>
+    <string name="about_update_available">Kemas kini tersedia: %s</string>
     <string name="update_notification_title">Kemas kini tersedia</string>
     <string name="update_notification_text">v%s baharu tersedia, ketik untuk kemas kini</string>
     <string name="update_notification_channel">Kemas kini</string>
     <string name="update_notification_permission_title">Pemberitahuan</string>
-    <string name="update_notification_permission_message">Untuk memberitahu anda apabila kemas kini baharu tersedia, MicroG-RE memerlukan kebenaran untuk menghantar pemberitahuan. Sila benarkan pemberitahuan supaya amaran kemas kini dapat sampai kepada anda.</string>
+    <string name="update_notification_permission_message">Untuk memberitahu anda apabila kemas kini baharu tersedia, MicroG RE memerlukan kebenaran untuk menghantar pemberitahuan. Sila benarkan pemberitahuan supaya amaran kemas kini dapat sampai kepada anda.</string>
     <string name="update_notification_permission_allow">Benarkan</string>
     <string name="update_notification_permission_not_now">Bukan sekarang</string>
     <string name="update_notification_permission_open_settings">Buka tetapan</string>
@@ -385,11 +442,14 @@ Sila tetapkan kata laluan, PIN, atau kunci corak skrin."</string>
     <string name="morphe_sign_in_with_google_microg_label">Log masuk dengan Google melalui MicroG RE</string>
     <!-- ABI mismatch: arm64 APK on 32-bit userspace -->
     <string name="abi_mismatch_title">Varian seni bina yang salah dipasang</string>
-    <string name="abi_mismatch_message">"Binaan MicroG-RE ini hanya mengandungi pustaka 64-bit (arm64), tetapi peranti ini menjalankan ruang pengguna 32-bit.
+    <string name="abi_mismatch_message">"Binaan MicroG RE ini hanya mengandungi pustaka 64-bit (arm64), tetapi peranti ini menjalankan ruang pengguna 32-bit.
 
-Ciri yang memerlukan Conscrypt (log masuk akaun, penstriman, BotGuard, spoof penstriman video, SponsorBlock, Return YouTube Dislike, dll.) tidak akan berfungsi dengan betul dan boleh menyebabkan isu main balik atau \"Unable to find a default SSL provider\".
+Ciri-ciri yang memerlukan Conscrypt (log masuk akaun, penstriman, BotGuard, spoof penstriman video, SponsorBlock, Return YouTube Dislike, dll.) tidak akan berfungsi dengan betul dan boleh menyebabkan masalah main balik atau \"Unable to find a default SSL provider\".
 
 Pasang APK ARMv7 atau Universal sebagai ganti."</string>
     <string name="abi_mismatch_download_armv7">Muat turun APK ARMv7</string>
     <string name="abi_mismatch_downloading_title">Memuat turun varian yang betul…</string>
+    <!-- Toast shown after a crash log file is written -->
+    <string name="crash_log_saved_documents">Log kerosakan MicroG disimpan ke dokumen pengguna: %s</string>
+    <string name="crash_log_saved">Log kerosakan MicroG disimpan: %s</string>
 </resources>
