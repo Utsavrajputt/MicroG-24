@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.1.0]
+
+### Fixed
+
+- UI: Bring every screen onto the Material 3 Expressive theme and fix dynamic/monochrome palette issues
+- UI: Stack About links vertically when labels do not fit to prevent mid-word wrapping and clipping
+- UI: Polish settings transitions, Self-Check, and row ripples
+- Auth: Fix API calls for refreshing phenotypes (experimental flags)
+- Auth: Stop writing security tokens, master tokens, and session credentials to logs
+- Backup: Keep account master tokens and device registration tokens out of cloud backups
+- Fake-signature: Optimize package size by keeping Huawei signature list only in the Huawei flavor
+
+### Other
+
+- Updated translations from Crowdin
+
+[7.5.0]: ../../releases/tag/7.5.0
 ## [3.0.0]
 
 ### Added
