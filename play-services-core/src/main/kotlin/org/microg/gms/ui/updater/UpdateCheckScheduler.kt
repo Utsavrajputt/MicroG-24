@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2026 Morphe.
+ * https://github.com/MorpheApp/MicroG-RE/pull/230
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,6 +22,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import org.microg.gms.ui.LegacyMicroGDialog
 import java.util.concurrent.TimeUnit
 
 /**
@@ -36,11 +38,17 @@ object UpdateCheckScheduler {
     private const val REQUEST_CODE = 0x5A17
     private val INTERVAL_MS = TimeUnit.DAYS.toMillis(1)
 
-    /** Schedules (or keeps) the daily background update check. */
+    /**
+     * Schedules the daily background update check, keeping the alarm if one already exists.
+     * Setting it again would restart the 24 hour wait, and this runs on every process start,
+     * so the check would never come due.
+     */
     @JvmStatic
     fun schedule(context: Context) {
+        // The pending intent lasts as long as the alarm: a reboot or force stop clears both.
+        if (findPendingIntent(context, PendingIntent.FLAG_NO_CREATE) != null) return
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val pending = pendingIntent(context)
+        val pending = findPendingIntent(context, PendingIntent.FLAG_UPDATE_CURRENT) ?: return
         // Inexact repeating alarm: low battery impact; may be deferred slightly while dozing.
         alarmManager.setInexactRepeating(
             AlarmManager.RTC_WAKEUP,
@@ -50,13 +58,16 @@ object UpdateCheckScheduler {
         )
     }
 
-    private fun pendingIntent(context: Context): PendingIntent {
-        val intent = Intent(context, UpdateCheckReceiver::class.java).setAction(ACTION_CHECK)
+    private fun checkIntent(context: Context) =
+        Intent(context, UpdateCheckReceiver::class.java).setAction(ACTION_CHECK)
+
+    /** Returns null only with [PendingIntent.FLAG_NO_CREATE], when there is no pending intent yet. */
+    private fun findPendingIntent(context: Context, flag: Int): PendingIntent? {
         return PendingIntent.getBroadcast(
             context,
             REQUEST_CODE,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            checkIntent(context),
+            flag or PendingIntent.FLAG_IMMUTABLE
         )
     }
 }
@@ -65,8 +76,8 @@ object UpdateCheckScheduler {
 class UpdateCheckReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent?) {
-        // Reschedule after reboot or in-place upgrade (AlarmManager alarms survive the
-        // upgrade, but re-register and covers devices that cleared them).
+        // Schedule after a reboot, which clears alarms, or after an in-place upgrade on
+        // devices that cleared them.
         if (intent?.action == Intent.ACTION_BOOT_COMPLETED ||
             intent?.action == Intent.ACTION_MY_PACKAGE_REPLACED
         ) {
@@ -79,24 +90,19 @@ class UpdateCheckReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         Thread {
             try {
+                LegacyMicroGDialog.notifyIfUnused(context)
                 val noiconVariant =
                     context.resources.getBoolean(com.google.android.gms.R.bool.hide_launcher_icon_available)
                 val includePrerelease = AppUpdater.includePrerelease(context)
                 val update = AppUpdater.fetchLatestUpdate(noiconVariant, includePrerelease)
                 AppUpdater.rememberLatest(context, update, includePrerelease)
                 if (update == null || !AppUpdater.isNewerThanInstalled(update)) return@Thread
-                val ignored = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                    .getString(PREFS_IGNORED_VERSION, null)
+                val ignored = AppUpdater.ignoredVersion(context)
                 if (ignored != null && AppUpdater.compareVersions(update.version, ignored) <= 0) return@Thread
                 AppUpdater.postUpdateNotification(context, update)
             } finally {
                 pendingResult.finish()
             }
         }.start()
-    }
-
-    companion object {
-        private const val PREFS_NAME = "org.microg.gms_updater"
-        private const val PREFS_IGNORED_VERSION = "ignored_version"
     }
 }

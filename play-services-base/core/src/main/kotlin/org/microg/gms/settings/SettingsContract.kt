@@ -17,6 +17,9 @@ import android.net.Uri
 import android.os.Binder
 import android.os.Build.VERSION.SDK_INT
 import android.os.Bundle
+// Morphe start
+import android.os.RemoteException
+// Morphe end
 import android.os.UserManager
 import android.util.Log
 import androidx.core.net.toUri
@@ -96,8 +99,7 @@ object SettingsContract {
 
     object CheckIn {
         const val ID = "check-in"
-        fun getContentUri(context: Context) = Uri.withAppendedPath(getAuthorityUri(context), ID)
-        fun getContentType(context: Context) = "vnd.android.cursor.item/vnd.${getAuthority(context)}.$ID"
+        fun getContentUri(context: Context): Uri = Uri.withAppendedPath(getAuthorityUri(context), ID)
 
         const val ENABLED = "checkin_enable_service"
         const val ANDROID_ID = "androidId"
@@ -124,8 +126,7 @@ object SettingsContract {
 
     object Gcm {
         const val ID = "gcm"
-        fun getContentUri(context: Context) = Uri.withAppendedPath(getAuthorityUri(context), ID)
-        fun getContentType(context: Context) = "vnd.android.cursor.item/vnd.${getAuthority(context)}.$ID"
+        fun getContentUri(context: Context): Uri = Uri.withAppendedPath(getAuthorityUri(context), ID)
 
         const val FULL_LOG = "gcm_full_log"
         const val LAST_PERSISTENT_ID = "gcm_last_persistent_id"
@@ -158,8 +159,7 @@ object SettingsContract {
 
     object Auth {
         const val ID = "auth"
-        fun getContentUri(context: Context) = Uri.withAppendedPath(getAuthorityUri(context), ID)
-        fun getContentType(context: Context) = "vnd.android.cursor.item/vnd.${getAuthority(context)}.$ID"
+        fun getContentUri(context: Context): Uri = Uri.withAppendedPath(getAuthorityUri(context), ID)
 
         const val TRUST_GOOGLE = "auth_manager_trust_google"
         const val VISIBLE = "auth_manager_visible"
@@ -167,6 +167,9 @@ object SettingsContract {
         const val STRIP_DEVICE_NAME = "auth_strip_device_name"
         const val TWO_STEP_VERIFICATION = "auth_two_step_verification"
         const val FIND_DEVICES = "auth_allow_find_devices"
+        // RE changes start
+        const val TRUST_PACKAGE_OVERRIDE_REQUEST = "auth_trust_package_override_request"
+        // RE changes end
 
         val PROJECTION = arrayOf(
             TRUST_GOOGLE,
@@ -174,14 +177,16 @@ object SettingsContract {
             INCLUDE_ANDROID_ID,
             STRIP_DEVICE_NAME,
             TWO_STEP_VERIFICATION,
-            FIND_DEVICES
+            FIND_DEVICES,
+            // RE changes start
+            TRUST_PACKAGE_OVERRIDE_REQUEST
+            // RE changes end
         )
     }
 
     object Exposure {
         const val ID = "exposureNotification"
-        fun getContentUri(context: Context) = Uri.withAppendedPath(getAuthorityUri(context), ID)
-        fun getContentType(context: Context) = "vnd.android.cursor.item/vnd.${getAuthority(context)}.$ID"
+        fun getContentUri(context: Context): Uri = Uri.withAppendedPath(getAuthorityUri(context), ID)
 
         const val SCANNER_ENABLED = "exposure_scanner_enabled"
         const val LAST_CLEANUP = "exposure_last_cleanup"
@@ -194,8 +199,7 @@ object SettingsContract {
 
     object SafetyNet {
         const val ID = "safety-net"
-        fun getContentUri(context: Context) = Uri.withAppendedPath(getAuthorityUri(context), ID)
-        fun getContentType(context: Context) = "vnd.android.cursor.item/vnd.${getAuthority(context)}.$ID"
+        fun getContentUri(context: Context): Uri = Uri.withAppendedPath(getAuthorityUri(context), ID)
 
         const val ENABLED = "safetynet_enabled"
 
@@ -206,8 +210,7 @@ object SettingsContract {
 
     object DroidGuard {
         const val ID = "droidguard"
-        fun getContentUri(context: Context) = Uri.withAppendedPath(getAuthorityUri(context), ID)
-        fun getContentType(context: Context) = "vnd.android.cursor.item/vnd.${getAuthority(context)}.$ID"
+        fun getContentUri(context: Context): Uri = Uri.withAppendedPath(getAuthorityUri(context), ID)
 
         const val ENABLED = "droidguard_enabled"
         const val MODE = "droidguard_mode"
@@ -226,8 +229,7 @@ object SettingsContract {
 
     object Profile {
         const val ID = "profile"
-        fun getContentUri(context: Context) = Uri.withAppendedPath(getAuthorityUri(context), ID)
-        fun getContentType(context: Context) = "vnd.android.cursor.item/vnd.${getAuthority(context)}.$ID"
+        fun getContentUri(context: Context): Uri = Uri.withAppendedPath(getAuthorityUri(context), ID)
 
         const val PROFILE = "device_profile"
         const val SERIAL = "device_profile_serial"
@@ -240,8 +242,7 @@ object SettingsContract {
 
     object Location {
         const val ID = "location"
-        fun getContentUri(context: Context) = Uri.withAppendedPath(getAuthorityUri(context), ID)
-        fun getContentType(context: Context) = "vnd.android.cursor.item/vnd.${getAuthority(context)}.$ID"
+        fun getContentUri(context: Context): Uri = Uri.withAppendedPath(getAuthorityUri(context), ID)
 
         const val WIFI_ICHNAEA = "location_wifi_mls"
         const val WIFI_MOVING = "location_wifi_moving"
@@ -257,6 +258,13 @@ object SettingsContract {
         const val MAPS_TIMELINE = "location_timeline"
         const val MAPS_TIMELINE_UPLOAD = "location_timeline_upload"
 
+        // RE changes start
+        // Map renderer, under the keys the settings screen used to save them with
+        const val MAP_ENGINE = "pref_map_engine"
+        const val STADIA_API_KEY = "pref_stadia_api_key"
+        const val HMS_API_KEY = "pref_hms_api_key"
+        // RE changes end
+
         val PROJECTION = arrayOf(
             WIFI_ICHNAEA,
             WIFI_MOVING,
@@ -271,13 +279,17 @@ object SettingsContract {
             ICHNAEA_CONTRIBUTE,
             MAPS_TIMELINE,
             MAPS_TIMELINE_UPLOAD,
+            // RE changes start
+            MAP_ENGINE,
+            STADIA_API_KEY,
+            HMS_API_KEY,
+            // RE changes end
         )
     }
 
     object Vending {
         const val ID = "vending"
-        fun getContentUri(context: Context) = Uri.withAppendedPath(getAuthorityUri(context), ID)
-        fun getContentType(context: Context) = "vnd.android.cursor.item/vnd.${getAuthority(context)}.$ID"
+        fun getContentUri(context: Context): Uri = Uri.withAppendedPath(getAuthorityUri(context), ID)
 
         const val LICENSING = "vending_licensing"
         const val LICENSING_PURCHASE_FREE_APPS = "vending_licensing_purchase_free_apps"
@@ -304,8 +316,7 @@ object SettingsContract {
 
     object WorkProfile {
         const val ID = "workprofile"
-        fun getContentUri(context: Context) = Uri.withAppendedPath(getCrossProfileSharedAuthorityUri(context), ID)
-        fun getContentType(context: Context) = "vnd.android.cursor.item/vnd.${getAuthority(context)}.$ID"
+        fun getContentUri(context: Context): Uri = Uri.withAppendedPath(getCrossProfileSharedAuthorityUri(context), ID)
 
         const val CREATE_WORK_ACCOUNT = "workprofile_allow_create_work_account"
 
@@ -316,8 +327,7 @@ object SettingsContract {
 
     object GameProfile {
         const val ID = "gameprofile"
-        fun getContentUri(context: Context) = Uri.withAppendedPath(getCrossProfileSharedAuthorityUri(context), ID)
-        fun getContentType(context: Context) = "vnd.android.cursor.item/vnd.${getAuthority(context)}.$ID"
+        fun getContentUri(context: Context): Uri = Uri.withAppendedPath(getCrossProfileSharedAuthorityUri(context), ID)
 
         const val ALLOW_CREATE_PLAYER = "game_allow_create_player"
         const val ALLOW_UPLOAD_GAME_PLAYED = "allow_upload_game_played"
@@ -327,6 +337,60 @@ object SettingsContract {
             ALLOW_UPLOAD_GAME_PLAYED
         )
     }
+
+    // RE changes start
+    /**
+     * Options about the app itself. They live in the default preferences file, which only the
+     * main process may write: a direct write from another process saves that process's stale
+     * copy of the whole file and drops whatever the main process wrote since.
+     */
+    object App {
+        const val ID = "app"
+        fun getContentUri(context: Context): Uri = Uri.withAppendedPath(getAuthorityUri(context), ID)
+
+        const val PURE_BLACK = "pref_pure_black"
+        const val BLUR_EFFECT = "pref_blur_effect"
+
+        /** 1 or 0 when set, null while the user never chose. */
+        const val INCLUDE_PRERELEASE = "pref_include_prerelease"
+
+        val PROJECTION = arrayOf(
+            PURE_BLACK,
+            BLUR_EFFECT,
+            INCLUDE_PRERELEASE
+        )
+    }
+
+    /**
+     * State of the app updater. The settings screens and the background check run in different
+     * processes, so only the main process keeps it, in its own file.
+     */
+    object Updater {
+        const val ID = "updater"
+        fun getContentUri(context: Context): Uri = Uri.withAppendedPath(getAuthorityUri(context), ID)
+
+        const val PREFERENCES_NAME = "org.microg.gms_updater"
+
+        /** The release the user chose to skip, or null. */
+        const val IGNORED_VERSION = "ignored_version"
+        const val LAST_CHECK = "last_check"
+        const val NOTIFICATION_PERMISSION_ASKED = "notif_permission_asked"
+        const val NOTIFICATION_PROMPT_DISMISSED = "notif_prompt_dismissed"
+
+        /** The latest release the last check found, or null; and which channel it checked. */
+        const val LATEST_SEEN = "latest_seen_version"
+        const val LATEST_SEEN_PRERELEASE = "latest_seen_prerelease"
+
+        val PROJECTION = arrayOf(
+            IGNORED_VERSION,
+            LAST_CHECK,
+            NOTIFICATION_PERMISSION_ASKED,
+            NOTIFICATION_PROMPT_DISMISSED,
+            LATEST_SEEN,
+            LATEST_SEEN_PRERELEASE
+        )
+    }
+    // RE changes end
 
     private fun <T> withoutCallingIdentity(f: () -> T): T {
         val identity = Binder.clearCallingIdentity()
@@ -339,14 +403,28 @@ object SettingsContract {
 
     @JvmStatic
     fun <T> getSettings(context: Context, uri: Uri, projection: Array<out String>?, f: (Cursor) -> T): T = withoutCallingIdentity {
-        val c = context.contentResolver.query(uri, projection, null, null, null)
-        try {
-            require(c != null) { "Cursor for query $uri ${projection?.toList()} was null" }
-            if (!c.moveToFirst()) error("Cursor for query $uri ${projection?.toList()} was empty")
-            f.invoke(c)
-        } finally {
-            c?.close()
+        // Morphe start
+        // The provider always returns one row. It is missing if the system killed the provider's
+        // process before the row was read. The next query may still reach the dead process, and the
+        // one after it starts the process again.
+        repeat(3) {
+            // ContentResolver.query() holds a stable reference to the provider while the cursor is
+            // open, and the system then kills this process together with the provider's.
+            val client = context.contentResolver.acquireUnstableContentProviderClient(uri)
+            requireNotNull(client) { "No provider for $uri" }
+            try {
+                client.query(uri, projection, null, null, null)?.use { c ->
+                    if (c.moveToFirst()) return@withoutCallingIdentity f.invoke(c)
+                }
+            } catch (e: RemoteException) {
+                Log.w(TAG, "Settings provider died during query for $uri", e)
+            } finally {
+                @Suppress("DEPRECATION") // close() needs API 24
+                client.release()
+            }
         }
+        error("Query for $uri ${projection?.toList()} returned no row")
+        // Morphe end
     }
 
     @JvmStatic

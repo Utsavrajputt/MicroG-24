@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2026 Morphe.
+ * https://github.com/MorpheApp/MicroG-RE/pull/373
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,7 +24,7 @@ import android.os.Build
 import android.util.Log
 
 /**
- * The two ways into MicroG RE from outside: the launcher icon and the app-info entry.
+ * The two ways into Morphe MicroG from outside: the launcher icon and the app-info entry.
  *
  * Android hands out the app-info (INFO) entry before the launcher one as the app's launch
  * intent, and the system installer's "Open" button only starts launcher intents. So the

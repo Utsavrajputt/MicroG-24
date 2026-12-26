@@ -1,4 +1,19 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ Copyright (C) 2026 Morphe.
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
 <resources>
 
     <!-- Round back button of the settings app bar. The Material overlay paints the circle
@@ -12,19 +27,19 @@
          start-aligned label, in the settings card color. -->
     <style name="Widget.MicroG.MorpheLink" parent="Widget.Material3Expressive.Button.TonalButton">
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">56dp</item>
+        <item name="android:minHeight">52dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:gravity">start|center_vertical</item>
-        <item name="android:paddingStart">16dp</item>
-        <item name="android:paddingEnd">16dp</item>
-        <item name="android:textAppearance">?attr/textAppearanceTitleMedium</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceTitleSmall</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="backgroundTint">?attr/colorSettingsCard</item>
         <item name="iconTint">?attr/colorPrimary</item>
         <item name="iconGravity">start</item>
-        <item name="iconPadding">16dp</item>
+        <item name="iconPadding">8dp</item>
         <item name="iconSize">24dp</item>
-        <item name="shapeAppearance">?attr/shapeAppearanceCornerLargeIncreased</item>
+        <item name="shapeAppearance">?attr/shapeAppearanceCornerLarge</item>
     </style>
 </resources>

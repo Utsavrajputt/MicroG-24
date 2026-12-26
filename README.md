@@ -31,16 +31,16 @@ Get the latest APK from the [Releases](../../releases/latest) section.
 
 ### Download Variants
 
-Four variants are offered:
-
-- `microg-<tag>.apk`
-- `microg-<tag>-arm64-v8a.apk`
-- `microg-<tag>-noicon.apk`
+- `microg-<tag>.apk` (universal)
+- `microg-<tag>-noicon.apk` (universal)
+- `microg-<tag>-icon-arm64-v8a.apk`
+- `microg-<tag>-icon-armeabi-v7a.apk`
 - `microg-<tag>-noicon-arm64-v8a.apk`
+- `microg-<tag>-noicon-armeabi-v7a.apk`
 
-`-noicon` is identical in features and behavior except the MicroG icon is hidden in the device launcher. The app can be opened from the app info found in the device system app list.
+`-noicon` is identical in features and behavior except the MicroG icon is hidden in the device launcher. The app can be opened from its app info page.
 
-`-arm64-v8a` is stripped of all architectures except arm64. The app is less than half the size of the regular release. Most modern phones can use this release.
+`-arm64-v8a` and `-armeabi-v7a` contain only that architecture and are much smaller. Most modern phones use `arm64-v8a`.
 
 If you are unsure then download `microg-<tag>.apk`.
 
@@ -86,6 +86,7 @@ microG-24 automatically syncs with upstream every day. So you always get the lat
 ## 🙏 Credits
 
 - **Utsav** — microG-24 creator, custom changes and improvements
+- [Morphe MicroG](https://github.com/MorpheApp/MicroG-RE) — upstream this fork is based on
 - [microG Project](https://github.com/microg/GmsCore) — Original GmsCore
 
 ---

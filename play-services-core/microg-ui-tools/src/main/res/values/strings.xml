@@ -44,7 +44,7 @@
     <string name="about_android_support_license" translatable="false">Apache License 2.0, The Android Open Source Project</string>
     <!--Settings About-->
 
-    <string name="about_microg_re" translatable="false">MicroG 24</string>
+    <string name="about_microg" translatable="false">MicroG 24</string>
     <string name="about_morphe" translatable="false">MicroG 24</string>
     <string name="about_morphe_description">A custom open-source Google Play Services replacement. Built for ReTube and other patched apps.</string>
     <string name="about_morphe_links">Official links</string>

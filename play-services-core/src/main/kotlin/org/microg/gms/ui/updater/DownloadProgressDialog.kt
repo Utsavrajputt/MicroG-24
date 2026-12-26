@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2026 Morphe.
+ * https://github.com/MorpheApp/MicroG-RE/pull/373
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -92,7 +93,8 @@ internal class DownloadProgressDialog(
 
     fun dismiss() {
         handler.removeCallbacksAndMessages(null)
-        if (dialog.isShowing && !activity.isFinishing) dialog.dismiss()
+        // The window of a destroyed activity is already gone, and dismissing it again crashes.
+        if (dialog.isShowing && !activity.isFinishing && !activity.isDestroyed) dialog.dismiss()
     }
 
     /** Download thread callback. [reportedTotal] is the Content-Length, or -1 if unknown. */

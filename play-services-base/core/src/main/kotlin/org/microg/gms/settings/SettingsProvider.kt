@@ -5,6 +5,7 @@
 
 package org.microg.gms.settings
 
+import android.annotation.SuppressLint
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Context
@@ -14,9 +15,12 @@ import android.content.SharedPreferences
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
-import android.os.Build.VERSION.SDK_INT
-import android.preference.PreferenceManager
+import androidx.core.content.edit
+import androidx.preference.PreferenceManager
 import org.microg.gms.common.PackageUtils.warnIfNotMainProcess
+// RE changes start
+import org.microg.gms.settings.SettingsContract.App
+// RE changes end
 import org.microg.gms.settings.SettingsContract.Auth
 import org.microg.gms.settings.SettingsContract.CheckIn
 import org.microg.gms.settings.SettingsContract.DroidGuard
@@ -26,6 +30,9 @@ import org.microg.gms.settings.SettingsContract.Gcm
 import org.microg.gms.settings.SettingsContract.Location
 import org.microg.gms.settings.SettingsContract.Profile
 import org.microg.gms.settings.SettingsContract.SafetyNet
+// RE changes start
+import org.microg.gms.settings.SettingsContract.Updater
+// RE changes end
 import org.microg.gms.settings.SettingsContract.Vending
 import org.microg.gms.settings.SettingsContract.WorkProfile
 import org.microg.gms.settings.SettingsContract.getAuthority
@@ -33,12 +40,16 @@ import java.io.File
 
 
 private const val SETTINGS_PREFIX = "org.microg.gms.settings."
+// RE changes start
+private const val LEGACY_HIDE_LAUNCHER_ICON = "pref_hide_launcher_icon"
+// RE changes end
 
 /**
  * All settings access should go through this [ContentProvider],
  * because it provides safe access from different processes which normal [SharedPreferences] don't.
  */
 class SettingsProvider : ContentProvider() {
+    @SuppressLint("DiscouragedPrivateApi") // No public API opens preferences outside the data directory
     private fun getFilePreferences(path: String): SharedPreferences? {
         return try {
             Context::class.java.getDeclaredMethod(
@@ -46,7 +57,7 @@ class SettingsProvider : ContentProvider() {
                 File::class.java,
                 Int::class.javaPrimitiveType
             ).invoke(context, File(path), MODE_PRIVATE) as SharedPreferences
-        } catch (ignored: Exception) {
+        } catch (_: Exception) {
             null
         }
     }
@@ -54,7 +65,7 @@ class SettingsProvider : ContentProvider() {
     private fun ApplicationInfo.invokeHiddenBooleanMethod(name: String): Boolean? {
         return try {
             ApplicationInfo::class.java.getMethod(name).invoke(this) as Boolean
-        } catch (ignored: Exception) {
+        } catch (_: Exception) {
             null
         }
     }
@@ -84,11 +95,22 @@ class SettingsProvider : ContentProvider() {
     }
 
     private val preferences: SharedPreferences by lazy {
-        PreferenceManager.getDefaultSharedPreferences(context)
+        // RE changes start
+        PreferenceManager.getDefaultSharedPreferences(context!!).also {
+            // Saved by older versions of the app settings screen; the switch now follows the
+            // launcher alias and never reads it. Removed here, as only this process may write.
+            if (it.contains(LEGACY_HIDE_LAUNCHER_ICON)) it.edit { remove(LEGACY_HIDE_LAUNCHER_ICON) }
+        }
+        // RE changes end
     }
     private val checkInPrefs by lazy {
         context!!.getSharedPreferences(CheckIn.PREFERENCES_NAME, MODE_PRIVATE)
     }
+    // RE changes start
+    private val updaterPreferences by lazy {
+        context!!.getSharedPreferences(Updater.PREFERENCES_NAME, MODE_PRIVATE)
+    }
+    // RE changes end
     private val unifiedNlpPreferences by lazy {
         context!!.getSharedPreferences("unified_nlp", MODE_PRIVATE)
     }
@@ -121,6 +143,10 @@ class SettingsProvider : ContentProvider() {
         Vending.ID -> queryVending(projection ?: Vending.PROJECTION)
         WorkProfile.ID -> queryWorkProfile(projection ?: WorkProfile.PROJECTION)
         GameProfile.ID -> queryGameProfile(projection ?: GameProfile.PROJECTION)
+        // RE changes start
+        App.ID -> queryApp(projection ?: App.PROJECTION)
+        Updater.ID -> queryUpdater(projection ?: Updater.PROJECTION)
+        // RE changes end
         else -> null
     }
 
@@ -144,6 +170,10 @@ class SettingsProvider : ContentProvider() {
             Vending.ID -> updateVending(values)
             WorkProfile.ID -> updateWorkProfile(values)
             GameProfile.ID -> updateGameProfile(values)
+            // RE changes start
+            App.ID -> updateApp(values)
+            Updater.ID -> updateUpdater(values)
+            // RE changes end
             else -> return 0
         }
         return 1
@@ -171,8 +201,7 @@ class SettingsProvider : ContentProvider() {
             updateCheckInEnabled(values.getAsBoolean(CheckIn.ENABLED))
             return
         }
-        val editor = checkInPrefs.edit()
-        values.valueSet().forEach { (key, value) ->
+        checkInPrefs.editEach(values) { editor, key, value ->
             if (key == CheckIn.ENABLED) {
                 // special case: not saved in checkInPrefs
                 updateCheckInEnabled(value as Boolean)
@@ -190,19 +219,14 @@ class SettingsProvider : ContentProvider() {
                 CheckIn.DEVICE_DATA_VERSION_INFO -> editor.putString(key, value as String?)
             }
         }
-        editor.apply()
     }
 
     private fun updateCheckInEnabled(enabled: Boolean) {
-        preferences.edit()
-            .putBoolean(CheckIn.ENABLED, enabled)
-            .apply()
+        preferences.edit { putBoolean(CheckIn.ENABLED, enabled) }
     }
 
     private fun updateSpoofingEnabled(enabled: Boolean) {
-        preferences.edit()
-            .putBoolean(CheckIn.BRAND_SPOOF, enabled)
-            .apply()
+        preferences.edit { putBoolean(CheckIn.BRAND_SPOOF, enabled) }
     }
 
     private fun queryGcm(p: Array<out String>): Cursor = MatrixCursor(p).addRow(p) { key ->
@@ -227,9 +251,7 @@ class SettingsProvider : ContentProvider() {
     }
 
     private fun updateGcm(values: ContentValues) {
-        if (values.size() == 0) return
-        val editor = preferences.edit()
-        values.valueSet().forEach { (key, value) ->
+        preferences.editEach(values) { editor, key, value ->
             when (key) {
                 Gcm.ENABLE_GCM -> editor.putBoolean(key, value as Boolean)
                 Gcm.FULL_LOG -> editor.putBoolean(key, value as Boolean)
@@ -249,7 +271,6 @@ class SettingsProvider : ContentProvider() {
                 else -> throw IllegalArgumentException("Unknown key: $key")
             }
         }
-        editor.apply()
     }
 
     private fun queryAuth(p: Array<out String>): Cursor = MatrixCursor(p).addRow(p) { key ->
@@ -260,14 +281,15 @@ class SettingsProvider : ContentProvider() {
             Auth.STRIP_DEVICE_NAME -> getSettingsBoolean(key, false)
             Auth.TWO_STEP_VERIFICATION -> getSettingsBoolean(key, false)
             Auth.FIND_DEVICES -> getSettingsBoolean(key, false)
+            // RE changes start
+            Auth.TRUST_PACKAGE_OVERRIDE_REQUEST -> getSettingsBoolean(key, false)
+            // RE changes end
             else -> throw IllegalArgumentException("Unknown key: $key")
         }
     }
 
     private fun updateAuth(values: ContentValues) {
-        if (values.size() == 0) return
-        val editor = preferences.edit()
-        values.valueSet().forEach { (key, value) ->
+        preferences.editEach(values) { editor, key, value ->
             when (key) {
                 Auth.TRUST_GOOGLE -> editor.putBoolean(key, value as Boolean)
                 Auth.VISIBLE -> editor.putBoolean(key, value as Boolean)
@@ -275,10 +297,12 @@ class SettingsProvider : ContentProvider() {
                 Auth.STRIP_DEVICE_NAME -> editor.putBoolean(key, value as Boolean)
                 Auth.TWO_STEP_VERIFICATION -> editor.putBoolean(key, value as Boolean)
                 Auth.FIND_DEVICES -> editor.putBoolean(key, value as Boolean)
+                // RE changes start
+                Auth.TRUST_PACKAGE_OVERRIDE_REQUEST -> editor.putBoolean(key, value as Boolean)
+                // RE changes end
                 else -> throw IllegalArgumentException("Unknown key: $key")
             }
         }
-        editor.apply()
     }
 
     private fun queryExposure(p: Array<out String>): Cursor = MatrixCursor(p).addRow(p) { key ->
@@ -290,16 +314,13 @@ class SettingsProvider : ContentProvider() {
     }
 
     private fun updateExposure(values: ContentValues) {
-        if (values.size() == 0) return
-        val editor = preferences.edit()
-        values.valueSet().forEach { (key, value) ->
+        preferences.editEach(values) { editor, key, value ->
             when (key) {
                 Exposure.SCANNER_ENABLED -> editor.putBoolean(key, value as Boolean)
                 Exposure.LAST_CLEANUP -> editor.putLong(key, value as Long)
                 else -> throw IllegalArgumentException("Unknown key: $key")
             }
         }
-        editor.apply()
     }
 
     private fun querySafetyNet(p: Array<out String>): Cursor = MatrixCursor(p).addRow(p) { key ->
@@ -310,15 +331,12 @@ class SettingsProvider : ContentProvider() {
     }
 
     private fun updateSafetyNet(values: ContentValues) {
-        if (values.size() == 0) return
-        val editor = preferences.edit()
-        values.valueSet().forEach { (key, value) ->
+        preferences.editEach(values) { editor, key, value ->
             when (key) {
                 SafetyNet.ENABLED -> editor.putBoolean(key, value as Boolean)
                 else -> throw IllegalArgumentException("Unknown key: $key")
             }
         }
-        editor.apply()
     }
 
     private fun queryDroidGuard(p: Array<out String>): Cursor = MatrixCursor(p).addRow(p) { key ->
@@ -333,9 +351,7 @@ class SettingsProvider : ContentProvider() {
     }
 
     private fun updateDroidGuard(values: ContentValues) {
-        if (values.size() == 0) return
-        val editor = preferences.edit()
-        values.valueSet().forEach { (key, value) ->
+        preferences.editEach(values) { editor, key, value ->
             when (key) {
                 DroidGuard.ENABLED -> editor.putBoolean(key, value as Boolean)
                 DroidGuard.MODE -> editor.putString(key, value as String)
@@ -344,7 +360,6 @@ class SettingsProvider : ContentProvider() {
                 else -> throw IllegalArgumentException("Unknown key: $key")
             }
         }
-        editor.apply()
     }
 
     private fun queryProfile(p: Array<out String>): Cursor = MatrixCursor(p).addRow(p) { key ->
@@ -356,16 +371,13 @@ class SettingsProvider : ContentProvider() {
     }
 
     private fun updateProfile(values: ContentValues) {
-        if (values.size() == 0) return
-        val editor = preferences.edit()
-        values.valueSet().forEach { (key, value) ->
+        preferences.editEach(values) { editor, key, value ->
             when (key) {
                 Profile.PROFILE -> editor.putString(key, value as String?)
                 Profile.SERIAL -> editor.putString(key, value as String?)
                 else -> throw IllegalArgumentException("Unknown key: $key")
             }
         }
-        editor.apply()
     }
 
     private fun queryLocation(p: Array<out String>): Cursor = MatrixCursor(p).addRow(p) { key ->
@@ -377,23 +389,25 @@ class SettingsProvider : ContentProvider() {
             Location.CELL_ICHNAEA -> getSettingsBoolean(key, hasUnifiedNlpLocationBackend("org.microg.nlp.backend.ichnaea"))
             Location.CELL_LEARNING -> getSettingsBoolean(key, true)
             Location.CELL_CACHING -> getSettingsBoolean(key, getSettingsBoolean(Location.CELL_LEARNING, true) == 1)
-            Location.GEOCODER_NOMINATIM -> getSettingsBoolean(key, hasUnifiedNlpGeocoderBackend("org.microg.nlp.backend.nominatim") )
+            Location.GEOCODER_NOMINATIM -> getSettingsBoolean(key, hasUnifiedNlpPrefixInStringSet("geocoder_backends", "org.microg.nlp.backend.nominatim/"))
             Location.ICHNAEA_ENDPOINT -> getSettingsString(key, null)
             Location.ONLINE_SOURCE -> getSettingsString(key, null)
             Location.ICHNAEA_CONTRIBUTE -> getSettingsBoolean(key, false)
             Location.MAPS_TIMELINE -> getSettingsBoolean(key, false)
             Location.MAPS_TIMELINE_UPLOAD -> getSettingsBoolean(key, false)
+            // RE changes start
+            Location.MAP_ENGINE -> getSettingsString(key, null)
+            Location.STADIA_API_KEY -> getSettingsString(key, null)
+            Location.HMS_API_KEY -> getSettingsString(key, null)
+            // RE changes end
             else -> throw IllegalArgumentException("Unknown key: $key")
         }
     }
     private fun hasUnifiedNlpPrefixInStringSet(key: String, vararg prefixes: String) = getUnifiedNlpSettingsStringSetCompat(key, emptySet()).any { entry -> prefixes.any { prefix -> entry.startsWith(prefix)}}
     private fun hasUnifiedNlpLocationBackend(vararg packageNames: String) = hasUnifiedNlpPrefixInStringSet("location_backends", *packageNames.map { "$it/" }.toTypedArray())
-    private fun hasUnifiedNlpGeocoderBackend(vararg packageNames: String) = hasUnifiedNlpPrefixInStringSet("geocoder_backends", *packageNames.map { "$it/" }.toTypedArray())
 
     private fun updateLocation(values: ContentValues) {
-        if (values.size() == 0) return
-        val editor = preferences.edit()
-        values.valueSet().forEach { (key, value) ->
+        preferences.editEach(values) { editor, key, value ->
             when (key) {
                 Location.WIFI_ICHNAEA -> editor.putBoolean(key, value as Boolean)
                 Location.WIFI_MOVING -> editor.putBoolean(key, value as Boolean)
@@ -406,10 +420,13 @@ class SettingsProvider : ContentProvider() {
                 Location.ICHNAEA_CONTRIBUTE -> editor.putBoolean(key, value as Boolean)
                 Location.MAPS_TIMELINE -> editor.putBoolean(key, value as Boolean)
                 Location.MAPS_TIMELINE_UPLOAD -> editor.putBoolean(key, value as Boolean)
+                // RE changes start
+                Location.MAP_ENGINE, Location.STADIA_API_KEY, Location.HMS_API_KEY ->
+                    (value as? String)?.trim().let { if (it.isNullOrEmpty()) editor.remove(key) else editor.putString(key, it) }
+                // RE changes end
                 else -> throw IllegalArgumentException("Unknown key: $key")
             }
         }
-        editor.apply()
     }
 
     private fun queryVending(p: Array<out String>): Cursor = MatrixCursor(p).addRow(p) { key ->
@@ -428,9 +445,7 @@ class SettingsProvider : ContentProvider() {
     }
 
     private fun updateVending(values: ContentValues) {
-        if (values.size() == 0) return
-        val editor = preferences.edit()
-        values.valueSet().forEach { (key, value) ->
+        preferences.editEach(values) { editor, key, value ->
             when (key) {
                 Vending.LICENSING -> editor.putBoolean(key, value as Boolean)
                 Vending.LICENSING_PURCHASE_FREE_APPS -> editor.putBoolean(key, value as Boolean)
@@ -444,7 +459,6 @@ class SettingsProvider : ContentProvider() {
                 else -> throw IllegalArgumentException("Unknown key: $key")
             }
         }
-        editor.apply()
     }
 
     private fun queryWorkProfile(p: Array<out String>): Cursor = MatrixCursor(p).addRow(p) { key ->
@@ -455,15 +469,12 @@ class SettingsProvider : ContentProvider() {
     }
 
     private fun updateWorkProfile(values: ContentValues) {
-        if (values.size() == 0) return
-        val editor = preferences.edit()
-        values.valueSet().forEach { (key, value) ->
+        preferences.editEach(values) { editor, key, value ->
             when (key) {
                 WorkProfile.CREATE_WORK_ACCOUNT -> editor.putBoolean(key, value as Boolean)
                 else -> throw IllegalArgumentException("Unknown key: $key")
             }
         }
-        editor.apply()
     }
 
     private fun queryGameProfile(p: Array<out String>): Cursor = MatrixCursor(p).addRow(p) { key ->
@@ -475,16 +486,69 @@ class SettingsProvider : ContentProvider() {
     }
 
     private fun updateGameProfile(values: ContentValues) {
-        if (values.size() == 0) return
-        val editor = preferences.edit()
-        values.valueSet().forEach { (key, value) ->
+        preferences.editEach(values) { editor, key, value ->
             when (key) {
                 GameProfile.ALLOW_CREATE_PLAYER -> editor.putBoolean(key, value as Boolean)
                 GameProfile.ALLOW_UPLOAD_GAME_PLAYED -> editor.putBoolean(key, value as Boolean)
                 else -> throw IllegalArgumentException("Unknown key: $key")
             }
         }
-        editor.apply()
+    }
+
+    // RE changes start
+    private fun queryApp(p: Array<out String>): Cursor = MatrixCursor(p).addRow(p) { key ->
+        when (key) {
+            App.PURE_BLACK -> getSettingsBoolean(key, false)
+            App.BLUR_EFFECT -> getSettingsBoolean(key, true)
+            App.INCLUDE_PRERELEASE ->
+                if (preferences.contains(key)) (if (preferences.getBoolean(key, false)) 1 else 0) else null
+            else -> throw IllegalArgumentException("Unknown key: $key")
+        }
+    }
+
+    private fun updateApp(values: ContentValues) {
+        preferences.editEach(values) { editor, key, value ->
+            when (key) {
+                App.PURE_BLACK, App.BLUR_EFFECT, App.INCLUDE_PRERELEASE -> editor.putBoolean(key, value as Boolean)
+                else -> throw IllegalArgumentException("Unknown key: $key")
+            }
+        }
+    }
+
+    private fun queryUpdater(p: Array<out String>): Cursor = MatrixCursor(p).addRow(p) { key ->
+        when (key) {
+            Updater.IGNORED_VERSION -> updaterPreferences.getString(key, null)
+            Updater.LAST_CHECK -> updaterPreferences.getLong(key, 0)
+            Updater.NOTIFICATION_PERMISSION_ASKED -> if (updaterPreferences.getBoolean(key, false)) 1 else 0
+            Updater.NOTIFICATION_PROMPT_DISMISSED -> if (updaterPreferences.getBoolean(key, false)) 1 else 0
+            Updater.LATEST_SEEN -> updaterPreferences.getString(key, null)
+            Updater.LATEST_SEEN_PRERELEASE -> if (updaterPreferences.getBoolean(key, false)) 1 else 0
+            else -> throw IllegalArgumentException("Unknown key: $key")
+        }
+    }
+
+    private fun updateUpdater(values: ContentValues) {
+        updaterPreferences.editEach(values) { editor, key, value ->
+            when (key) {
+                Updater.IGNORED_VERSION, Updater.LATEST_SEEN ->
+                    (value as? String).let { if (it == null) editor.remove(key) else editor.putString(key, it) }
+                Updater.LAST_CHECK -> editor.putLong(key, value as Long)
+                Updater.NOTIFICATION_PERMISSION_ASKED -> editor.putBoolean(key, value as Boolean)
+                Updater.NOTIFICATION_PROMPT_DISMISSED -> editor.putBoolean(key, value as Boolean)
+                Updater.LATEST_SEEN_PRERELEASE -> editor.putBoolean(key, value as Boolean)
+                else -> throw IllegalArgumentException("Unknown key: $key")
+            }
+        }
+    }
+    // RE changes end
+
+    /** Saves nothing if [put] fails for any of the [values]. */
+    private inline fun SharedPreferences.editEach(
+        values: ContentValues,
+        put: (editor: SharedPreferences.Editor, key: String, value: Any?) -> Unit
+    ) {
+        if (values.size() == 0) return
+        edit { values.valueSet().forEach { (key, value) -> put(this, key, value) } }
     }
 
     private fun MatrixCursor.addRow(
@@ -518,23 +582,19 @@ class SettingsProvider : ContentProvider() {
     }
 
     private fun getSettingsString(key: String, def: String? = null): String? = (listOf(preferences) + packagedDefaultPreferences + metaDataPreferences).getString(key, def)
-    private fun getSettingsInt(key: String, def: Int): Int = (listOf(preferences) + packagedDefaultPreferences + metaDataPreferences).getInt(key, def)
-    private fun getSettingsLong(key: String, def: Long): Long = (listOf(preferences) + packagedDefaultPreferences + metaDataPreferences).getLong(key, def)
     private fun getUnifiedNlpSettingsStringSetCompat(key: String, def: Set<String>): Set<String> = (listOf(unifiedNlpPreferences, preferences) + packagedDefaultPreferences).getStringSetCompat(key, def)
 
     private fun SharedPreferences.getStringSetCompat(key: String, def: Set<String>): Set<String> {
-        if (SDK_INT >= 11) {
-            try {
-                val res = getStringSet(key, null)
-                if (res != null) return res.filter { it.isNotEmpty() }.toSet()
-            } catch (ignored: Exception) {
-                // Ignore
-            }
+        try {
+            val res = getStringSet(key, null)
+            if (res != null) return res.filter { it.isNotEmpty() }.toSet()
+        } catch (_: Exception) {
+            // Ignore
         }
         try {
             val str = getString(key, null)
             if (str != null) return str.split("\\|".toRegex()).filter { it.isNotEmpty() }.toSet()
-        } catch (ignored: Exception) {
+        } catch (_: Exception) {
             // Ignore
         }
         return def
@@ -542,8 +602,6 @@ class SettingsProvider : ContentProvider() {
 
     private fun List<SharedPreferences?>.getStringSetCompat(key: String, def: Set<String>): Set<String> = foldRight(def) { preferences, defValue -> preferences?.getStringSetCompat(key, defValue) ?: defValue }
     private fun List<SharedPreferences?>.getString(key: String, def: String?): String? = foldRight(def) { preferences, defValue -> preferences?.getString(key, defValue) ?: defValue }
-    private fun List<SharedPreferences?>.getInt(key: String, def: Int): Int = foldRight(def) { preferences, defValue -> preferences?.getInt(key, defValue) ?: defValue }
-    private fun List<SharedPreferences?>.getLong(key: String, def: Long): Long = foldRight(def) { preferences, defValue -> preferences?.getLong(key, defValue) ?: defValue }
     private fun List<SharedPreferences?>.getBoolean(key: String, def: Boolean): Boolean = foldRight(def) { preferences, defValue -> preferences?.getBoolean(key, defValue) ?: defValue }
     private fun List<SharedPreferences?>.getBooleanAsInt(key: String, def: Boolean): Int = if (getBoolean(key, def)) 1 else 0
 }

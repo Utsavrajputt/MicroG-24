@@ -16,7 +16,7 @@
   -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <plurals name="gcm_registered_apps_counter">
-        <item quantity="other"><xliff:g example="123">%1$d</xliff:g> ứng dụng đã đăng ký</item>
+        <item quantity="other"><xliff:g example="123">%1$d</xliff:g> ứng dụng đã đăng ký.</item>
     </plurals>
     <plurals name="cond_perm_summary">
         <item quantity="other">MicroG chưa được cấp đủ quyền để hoạt động bình thường.</item>
@@ -33,5 +33,9 @@
     <!-- Under the title of the contributors sheet: how many are listed for the period picked. -->
     <plurals name="people_contributor_count">
         <item quantity="other">%s người dùng</item>
+    </plurals>
+    <!-- Beside the name on the card a tapped contributor opens, how many commits they made in the period picked. %s is the number. -->
+    <plurals name="contributor_commits">
+        <item quantity="other">+%s commit</item>
     </plurals>
 </resources>

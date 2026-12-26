@@ -1,5 +1,29 @@
 # Changelog
 
+## [3.2.0]
+
+### Changed
+
+- Updated to upstream MicroG-RE 8.0.0, keeping the MicroG 24 branding and the `app.revanced.android.gms` package name
+- Updater: Check for updates using `microg-release.json` from the MicroG-24 repository
+- Updater: Offer the GitHub releases page when an in-app update fails
+
+### Fixed
+
+- Auth: Trust spoofed Google package metadata in GServices and Phenotype
+- Auth: Do not crash when the auth proxy client is dead
+- Phenotype: Notify changes on MicroG's own provider authority
+- Phenotype: Avoid long timeouts and wakelocks when Google is unreachable
+- Check-in: Start the foreground service before queuing check-in intents
+- Settings: Survive the end of the settings process while reading a setting
+- Updater: Fix a crash when the app is minimized during a download
+- Maps: Fix stale layer access, polyline ordering, solid lines and camera gestures
+
+### Removed
+
+- Morphe token services, the Morphe token API and `libpot.so`, which forks are not permitted to use
+
+[3.2.0]: ../../releases/tag/3.2.0
 ## [3.1.0]
 
 ### Fixed

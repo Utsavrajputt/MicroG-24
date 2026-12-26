@@ -19,17 +19,19 @@ import com.google.android.gms.phenotype.Configurations
 import com.google.android.gms.phenotype.ExperimentTokens
 import com.google.android.gms.phenotype.Flag
 import com.google.android.gms.phenotype.FlagOverride
+import java.io.Closeable
 import java.io.File
 import java.security.SecureRandom
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
 
+// SQLiteOpenHelper is only AutoCloseable since API 29, so declare Closeable to make use {} safe.
 internal class PhenotypeDatabase(private val storageContext: Context) : SQLiteOpenHelper(
     storageContext,
     DATABASE_NAME,
     null,
     DATABASE_VERSION
-) {
+), Closeable {
     private val sharedPublicationLock = Any()
     private val syncRegistrations = synchronized(syncRegistrationsByDatabase) {
         syncRegistrationsByDatabase.getOrPut(storageContext.getDatabasePath(DATABASE_NAME).canonicalPath) {
@@ -2239,10 +2241,9 @@ internal class PhenotypeDatabase(private val storageContext: Context) : SQLiteOp
 
     fun publishCommittedConfiguration(context: Context, packageName: String) {
         copyCommittedPackageToDeviceStorage(context, packageName)
-        context.contentResolver.notifyChange(
-            android.net.Uri.Builder().scheme("content").authority(PHENOTYPE_CONTENT_AUTHORITY)
-                .appendPath(packageName).build(), null
-        )
+        // RE changes start
+        context.notifyPhenotypeChange(packageName)
+        // RE changes end
         for (target in listOf("com.google.android.apps.internal.mobdog", "com.google.android.apps.mobileutilities")) {
             try {
                 context.packageManager.getApplicationInfo(target, 0)
