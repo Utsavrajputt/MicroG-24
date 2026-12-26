@@ -1,38 +1,38 @@
 {
-  "created_at": "2026-12-26T00:00:00",
-  "description": "MicroG 24 3.2.0",
-  "download_url": "https://github.com/Utsavrajputt/MicroG-24/releases/download/3.2.0/microg-3.2.0.apk",
-  "version": "3.2.0",
+  "created_at": "2026-12-26T07:32:51",
+  "description": "**Full Changelog**: https://github.com/Utsavrajputt/MicroG-24/compare/3.1.1...3.3.0\n",
+  "download_url": "https://github.com/Utsavrajputt/MicroG-24/releases/download/3.3.0/microg-3.3.0.apk",
+  "version": "3.3.0",
   "assets": [
     {
-      "name": "microg-3.2.0-icon-arm64-v8a.apk",
-      "download_url": "https://github.com/Utsavrajputt/MicroG-24/releases/download/3.2.0/microg-3.2.0-icon-arm64-v8a.apk",
-      "size": 0
+      "name": "microg-3.3.0-icon-arm64-v8a.apk",
+      "download_url": "https://github.com/Utsavrajputt/MicroG-24/releases/download/3.3.0/microg-3.3.0-icon-arm64-v8a.apk",
+      "size": 47694967
     },
     {
-      "name": "microg-3.2.0-icon-armeabi-v7a.apk",
-      "download_url": "https://github.com/Utsavrajputt/MicroG-24/releases/download/3.2.0/microg-3.2.0-icon-armeabi-v7a.apk",
-      "size": 0
+      "name": "microg-3.3.0-icon-armeabi-v7a.apk",
+      "download_url": "https://github.com/Utsavrajputt/MicroG-24/releases/download/3.3.0/microg-3.3.0-icon-armeabi-v7a.apk",
+      "size": 45491333
     },
     {
-      "name": "microg-3.2.0-noicon-arm64-v8a.apk",
-      "download_url": "https://github.com/Utsavrajputt/MicroG-24/releases/download/3.2.0/microg-3.2.0-noicon-arm64-v8a.apk",
-      "size": 0
+      "name": "microg-3.3.0-noicon-arm64-v8a.apk",
+      "download_url": "https://github.com/Utsavrajputt/MicroG-24/releases/download/3.3.0/microg-3.3.0-noicon-arm64-v8a.apk",
+      "size": 47694967
     },
     {
-      "name": "microg-3.2.0-noicon-armeabi-v7a.apk",
-      "download_url": "https://github.com/Utsavrajputt/MicroG-24/releases/download/3.2.0/microg-3.2.0-noicon-armeabi-v7a.apk",
-      "size": 0
+      "name": "microg-3.3.0-noicon-armeabi-v7a.apk",
+      "download_url": "https://github.com/Utsavrajputt/MicroG-24/releases/download/3.3.0/microg-3.3.0-noicon-armeabi-v7a.apk",
+      "size": 45491333
     },
     {
-      "name": "microg-3.2.0-noicon.apk",
-      "download_url": "https://github.com/Utsavrajputt/MicroG-24/releases/download/3.2.0/microg-3.2.0-noicon.apk",
-      "size": 0
+      "name": "microg-3.3.0-noicon.apk",
+      "download_url": "https://github.com/Utsavrajputt/MicroG-24/releases/download/3.3.0/microg-3.3.0-noicon.apk",
+      "size": 115133163
     },
     {
-      "name": "microg-3.2.0.apk",
-      "download_url": "https://github.com/Utsavrajputt/MicroG-24/releases/download/3.2.0/microg-3.2.0.apk",
-      "size": 0
+      "name": "microg-3.3.0.apk",
+      "download_url": "https://github.com/Utsavrajputt/MicroG-24/releases/download/3.3.0/microg-3.3.0.apk",
+      "size": 115133163
     }
   ]
 }
